@@ -1,0 +1,30 @@
+{
+  "name": "hirelens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env scripts/dev-server.mjs",
+    "dev:next": "next dev",
+    "dev:vercel": "vercel dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test test/*.test.js",
+    "test:api": "node --test test/auth-api.test.js",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@react-pdf/renderer": "^4.3.0",
+    "@vercel/functions": "^3.4.3",
+    "lucide-react": "^1.87.0",
+    "mongoose": "^9.13.2",
+    "next": "^15.5.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "vercel": "^48.12.0"
+  }
+}
