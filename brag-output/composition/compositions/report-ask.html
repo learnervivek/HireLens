@@ -1,0 +1,354 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .rep-stage {
+      position: absolute;
+      inset: 0;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 96px;
+    }
+    .rep-ambient {
+      position: absolute;
+      width: 1420px;
+      height: 760px;
+      left: 250px;
+      top: 160px;
+      border-radius: 40px;
+      background: radial-gradient(ellipse at center, rgba(79, 70, 229, 0.16) 0%, rgba(248, 250, 252, 0) 70%);
+      pointer-events: none;
+    }
+    .rep-kicker-bar {
+      position: relative;
+      z-index: 2;
+      width: 1520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .rep-step-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #172033;
+    }
+    .rep-step-sub {
+      font-size: 20px;
+      font-weight: 500;
+      color: #475569;
+    }
+    .rep-grid {
+      position: relative;
+      z-index: 2;
+      width: 1520px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .rep-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 18px;
+      box-shadow: 0 22px 54px rgba(23, 32, 51, 0.08);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .rep-eyebrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .rep-eyebrow {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+    }
+    .hire-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #DCFCE7;
+      border: 1px solid #86EFAC;
+      color: #166534;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .rep-hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    .rep-hero-copy h2 {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #172033;
+      margin-bottom: 6px;
+    }
+    .rep-hero-copy p {
+      font-size: 18px;
+      color: #475569;
+      font-weight: 500;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+    }
+    .ring-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+    }
+    .ring-num {
+      font-size: 36px;
+      font-weight: 800;
+      color: #172033;
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .rep-quote {
+      padding: 18px 20px;
+      border-left: 4px solid #4F46E5;
+      border-radius: 0 10px 10px 0;
+      background: #F8FAFC;
+      display: grid;
+      gap: 6px;
+    }
+    .rep-quote span {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3730A3;
+    }
+    .rep-quote p {
+      font-size: 28px;
+      line-height: 1.4;
+      color: #172033;
+    }
+    .rep-disclaimer {
+      margin-top: auto;
+      font-size: 15px;
+      color: #475569;
+      font-weight: 500;
+    }
+    .ask-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    .ask-head h3 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #172033;
+    }
+    .ask-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #EEF2FF;
+      color: #3730A3;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .ask-q {
+      align-self: flex-end;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: #4F46E5;
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 600;
+      max-width: 90%;
+    }
+    .ask-a {
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      display: grid;
+      gap: 12px;
+    }
+    .ask-a p {
+      font-size: 28px;
+      line-height: 1.4;
+      color: #172033;
+    }
+    .ask-cite {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid #C7D2FE;
+    }
+    .cite-ts {
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: #EEF2FF;
+      color: #3730A3;
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .cite-copy {
+      font-size: 15px;
+      color: #172033;
+      font-weight: 500;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-report" data-width="1920" data-height="1080">
+    <div class="rep-stage">
+      <div id="rep-ambient" class="rep-ambient" data-layout-ignore></div>
+
+      <div id="rep-kicker" class="rep-kicker-bar">
+        <span class="rep-step-title">Structured evaluation &amp; grounded Q&amp;A</span>
+        <span class="rep-step-sub" data-layout-ignore>Export PDF · Download Markdown · Ask saved interviews</span>
+      </div>
+
+      <div class="rep-grid">
+        <!-- Left: Candidate Evaluation Report -->
+        <div id="rep-left" class="rep-card">
+          <div class="rep-eyebrow-row" data-layout-ignore>
+            <span class="rep-eyebrow">Candidate evaluation report</span>
+            <span id="rep-hire-badge" class="hire-badge">AI recommendation: Hire</span>
+          </div>
+
+          <div class="rep-hero-row">
+            <div class="rep-hero-copy">
+              <h2>Jordan Lee</h2>
+              <p data-layout-ignore>Senior Backend Engineer · 4/6 rubric evidenced</p>
+            </div>
+            <div class="ring-wrap" data-layout-ignore>
+              <svg class="ring-svg" width="128" height="128" viewBox="0 0 128 128" aria-hidden="true">
+                <circle cx="64" cy="64" r="54" fill="none" stroke="#E5E7EB" stroke-width="10"/>
+                <circle
+                  id="rep-ring-arc"
+                  cx="64"
+                  cy="64"
+                  r="54"
+                  fill="none"
+                  stroke="#4F46E5"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-dasharray="339.29"
+                  stroke-dashoffset="339.29"
+                  transform="rotate(-90 64 64)"
+                />
+              </svg>
+              <div class="ring-label">
+                <span id="rep-score-num" class="ring-num">0</span>
+                <span class="ring-sub">/ 100</span>
+              </div>
+            </div>
+          </div>
+
+          <blockquote id="rep-quote" class="rep-quote">
+            <span data-layout-ignore>Transcript evidence</span>
+            <p>“Token bucket in Redis with an atomic Lua script.”</p>
+          </blockquote>
+
+          <p class="rep-disclaimer" data-layout-ignore>AI decision support — final hiring decision stays with the team.</p>
+        </div>
+
+        <!-- Right: Ask AI -->
+        <div id="rep-right" class="rep-card">
+          <div class="ask-head" data-layout-ignore>
+            <h3>Ask AI</h3>
+            <span class="ask-pill">Transcript grounded</span>
+          </div>
+
+          <div id="rep-ask-q" class="ask-q" data-layout-ignore>Strongest technical skills?</div>
+
+          <div id="rep-ask-a" class="ask-a">
+            <p>Distributed Redis token buckets with atomic updates.</p>
+            <div id="rep-cite" class="ask-cite" data-layout-ignore>
+              <span class="cite-ts">04:55</span>
+              <span class="cite-copy">“Token bucket for each API key in Redis…”</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const arcEl = document.getElementById("rep-ring-arc");
+      const numEl = document.getElementById("rep-score-num");
+      const scoreState = { val: 0 };
+      const circumference = 339.292;
+
+      // Scene local time [0, 4.3] maps to global [13.2, 17.5]
+      // Strong cues: 13.11s (~0.0s local, RMS 0.835), 14.20s (1.00s local, RMS 0.839), 15.29s (2.09s local, RMS 0.812)
+      tl.fromTo("#rep-kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.04);
+      tl.fromTo("#rep-left", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.44, ease: "power4.out" }, 0.08);
+      tl.fromTo("#rep-right", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.44, ease: "power4.out" }, 0.22);
+
+      // Ring sweeps 0 -> 84 and settles cleanly at 1.00s local (14.20s global)
+      tl.fromTo(
+        scoreState,
+        { val: 0 },
+        {
+          val: 84,
+          duration: 0.88,
+          ease: "power3.out",
+          onUpdate: function () {
+            const v = Math.round(scoreState.val);
+            if (numEl) numEl.textContent = String(v);
+            if (arcEl) arcEl.setAttribute("stroke-dashoffset", String((circumference * (1 - scoreState.val / 100)).toFixed(2)));
+          },
+        },
+        0.16,
+      );
+
+      // beat-locked: 1.00s local (14.20s global) -> Hire badge settles on score lock
+      tl.fromTo("#rep-hire-badge", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(1.4)" }, 0.98);
+      tl.fromTo("#rep-quote", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 1.15);
+
+      // Ask AI question & cited response
+      tl.fromTo("#rep-ask-q", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 1.35);
+      tl.fromTo("#rep-ask-a", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 1.72);
+      // beat-grid: 2.09s local (15.29s global) -> Timestamp citation highlights
+      tl.fromTo("#rep-cite", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 2.09);
+      tl.fromTo("#rep-ambient", { opacity: 0.55 }, { opacity: 0.92, duration: 1.0, ease: "power2.out" }, 0.98);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-report"] = tl;
+    })();
+  </script>
+</template>

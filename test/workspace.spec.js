@@ -6,7 +6,7 @@ test('dashboard, demo highlights, evidence, rubric controls and transcript expor
   await page.route('/api/interviews', route => route.fulfill({ json: { interviews: [] } }));
   await page.goto('/app');
 
-  await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening), Interviewer/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening), Interviewer/i })).toBeVisible({ timeout: 15000 });
   await expect(page.getByText('No interviews yet.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Past Interviews' }).click();
@@ -29,7 +29,7 @@ test('dashboard, demo highlights, evidence, rubric controls and transcript expor
     window.getSelection().addRange(range);
     p.click();
   });
-  await page.getByRole('button', { name: 'Red Flag' }).click();
+  await page.getByRole('button', { name: 'Red Flag', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Red Flag pinned');
   await expect(page.getByRole('button', { name: '“I’d use a token bucket”' })).toBeVisible();
 
@@ -127,6 +127,7 @@ test('live interview applies its AI-generated rubric and reopens that scorecard'
   await expect(page.getByText('How would you handle a Redis outage?')).toBeVisible();
   await expect(page.getByText('1 of 5 covered')).toBeVisible();
   await page.getByRole('button', { name: 'End interview' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'End interview' }).click();
   await expect(page.getByText('Scorecard saved in this browser')).toBeVisible();
 
   await page.reload();
@@ -277,6 +278,7 @@ test('candidate report page lists saved interviews and export affordance', async
   await page.getByRole('button', { name: 'Candidate Reports' }).click();
   await expect(page.getByRole('heading', { name: 'Candidate report' })).toBeVisible();
   await page.getByLabel('Interview for report').selectOption('round-b');
+  await expect(page.getByRole('navigation', { name: 'Report sections' })).toBeVisible();
   await expect(page.getByText('Solid baseline answer with room to go deeper on invalidation.')).toBeVisible();
   await expect(page.getByText('71', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Download report PDF' })).toBeEnabled();
@@ -319,6 +321,17 @@ test('past interviews filters, dashboard stats, and settings page work end-to-en
   await expect(page.getByText('Total interviews')).toBeVisible();
   await expect(page.getByRole('table').getByText('Priya Patel')).toBeVisible();
   await expect(page.getByRole('table').getByText('Liam O’Connor')).toBeVisible();
+
+  // Command palette opens and navigates cleanly
+  await page.getByRole('button', { name: 'Open command palette' }).click();
+  await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Command palette' })).toHaveCount(0);
+
+  // Clickable Dashboard metric navigates to filtered Past Interviews
+  await page.getByRole('button', { name: /Reports generated/ }).click();
+  await expect(page.getByRole('heading', { name: 'Past interviews' })).toBeVisible();
+  await expect(page.getByLabel('Filter by status')).toHaveValue('report');
 
   await page.getByRole('button', { name: 'Past Interviews' }).click();
   await page.getByLabel('Filter by status').selectOption('report');

@@ -5,6 +5,11 @@ import { apiJson } from '../../../lib/next-http.js';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  await withDatabase();
-  return apiJson(statusPayload());
+  let database = true;
+  try {
+    await withDatabase();
+  } catch {
+    database = false;
+  }
+  return apiJson({ ...statusPayload(), database });
 }

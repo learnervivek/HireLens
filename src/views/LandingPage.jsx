@@ -1,27 +1,65 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   AudioLines,
   Bookmark,
   Check,
+  ChevronDown,
   FileText,
   Lock,
+  Menu,
   Mic,
   Monitor,
   ShieldCheck,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { HeroTranscriptDemo } from '../landing/HeroTranscriptDemo.jsx';
 import { ThemeToggle } from '../components/ThemeToggle.jsx';
+import { useInView } from '../hooks/useInView.js';
 import '../landing/landing.css';
+
+const FAQ_ITEMS = [
+  {
+    q: 'Does HireLens join the video call as a meeting bot?',
+    a: 'No. HireLens runs directly inside your browser tab using microphone access and standard Chrome or Edge tab-audio sharing. Candidates only see the regular video call.',
+  },
+  {
+    q: 'Which browsers support live tab-audio capture?',
+    a: 'Desktop Chrome and Microsoft Edge support both microphone capture and Share tab audio via getDisplayMedia. Safari and Firefox do not currently expose reliable tab-audio sharing.',
+  },
+  {
+    q: 'Can interviewers edit rubrics or override AI scores?',
+    a: 'Yes. Every interview lets you write custom rubric criteria or generate one from a role prompt, and during or after the call you can set manual 1–5 scores that override AI estimates.',
+  },
+  {
+    q: 'What export formats are included for hiring debriefs?',
+    a: 'Completed reports can be printed cleanly, exported as structured Markdown, or downloaded as a formatted PDF scorecard with timestamps and direct candidate quotes.',
+  },
+];
+
+function Reveal({ children, className = '' }) {
+  const [ref, inView] = useInView({ threshold: 0.08, once: true });
+  return (
+    <div ref={ref} className={`landing-reveal ${inView ? 'is-visible' : ''} ${className}`}>
+      {children}
+    </div>
+  );
+}
 
 function goToApp() {
   window.location.href = '/app';
 }
 
 export default function LandingPage() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  function closeMobileMenu() {
+    setMobileMenuOpen(false);
+  }
+
   return (
     <div className="landing">
       <header className="landing-nav">
@@ -37,6 +75,7 @@ export default function LandingPage() {
             <a href="#product">Product</a>
             <a href="#features">Features</a>
             <a href="#how">How it works</a>
+            <a href="#faq">FAQ</a>
           </nav>
 
           <div className="landing-nav-actions">
@@ -47,8 +86,29 @@ export default function LandingPage() {
             <button type="button" className="button primary" onClick={goToApp}>
               Get started
             </button>
+            <button
+              type="button"
+              className="landing-mobile-toggle"
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMobileMenuOpen(open => !open)}
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
         </div>
+        {mobileMenuOpen && (
+          <nav className="landing-mobile-drawer" aria-label="Mobile navigation">
+            <a href="#product" onClick={closeMobileMenu}>Product</a>
+            <a href="#features" onClick={closeMobileMenu}>Features</a>
+            <a href="#how" onClick={closeMobileMenu}>How it works</a>
+            <a href="#faq" onClick={closeMobileMenu}>FAQ</a>
+            <div className="landing-mobile-cta">
+              <button type="button" className="button secondary" onClick={goToApp}>Sign in</button>
+              <button type="button" className="button primary" onClick={goToApp}>Get started</button>
+            </div>
+          </nav>
+        )}
       </header>
 
       <main>
@@ -263,33 +323,58 @@ export default function LandingPage() {
 
         {/* 8. Privacy and trust */}
         <section className="landing-section">
-          <div className="landing-wrap trust-box">
-            <div className="trust-head">
-              <Lock size={18} />
-              <div>
-                <p className="landing-eyebrow">Privacy &amp; trust</p>
-                <h2>Built for private hiring teams and human judgment</h2>
+          <Reveal>
+            <div className="landing-wrap trust-box">
+              <div className="trust-head">
+                <Lock size={18} />
+                <div>
+                  <p className="landing-eyebrow">Privacy &amp; trust</p>
+                  <h2>Built for private hiring teams and human judgment</h2>
+                </div>
+              </div>
+              <div className="trust-grid">
+                <div>
+                  <h4>Account-isolated data</h4>
+                  <p>Interviews, transcripts, and AI chat threads are stored per authenticated account.</p>
+                </div>
+                <div>
+                  <h4>Decision support, not autopilot</h4>
+                  <p>AI recommendations summarize evidence and highlight gaps; final hiring decisions stay human.</p>
+                </div>
+                <div>
+                  <h4>Explicit permission prompts</h4>
+                  <p>Audio capture begins only when you explicitly connect your microphone or browser tab.</p>
+                </div>
+                <div>
+                  <h4>Verifiable evidence</h4>
+                  <p>Reports and Q&amp;A answers trace back to verbatim transcript segments and timestamps.</p>
+                </div>
               </div>
             </div>
-            <div className="trust-grid">
-              <div>
-                <h4>Account-isolated data</h4>
-                <p>Interviews, transcripts, and AI chat threads are stored per authenticated account.</p>
+          </Reveal>
+        </section>
+
+        {/* 8b. FAQ Accordion */}
+        <section id="faq" className="landing-section landing-surface-band">
+          <Reveal>
+            <div className="landing-wrap">
+              <div className="landing-section-head">
+                <p className="landing-eyebrow">Frequently asked</p>
+                <h2>Practical details before your first interview</h2>
               </div>
-              <div>
-                <h4>Decision support, not autopilot</h4>
-                <p>AI recommendations summarize evidence and highlight gaps; final hiring decisions stay human.</p>
-              </div>
-              <div>
-                <h4>Explicit permission prompts</h4>
-                <p>Audio capture begins only when you explicitly connect your microphone or browser tab.</p>
-              </div>
-              <div>
-                <h4>Verifiable evidence</h4>
-                <p>Reports and Q&amp;A answers trace back to verbatim transcript segments and timestamps.</p>
+              <div className="landing-faq-list">
+                {FAQ_ITEMS.map(item => (
+                  <details key={item.q} className="landing-faq-item">
+                    <summary>
+                      <span>{item.q}</span>
+                      <ChevronDown size={16} aria-hidden="true" />
+                    </summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
               </div>
             </div>
-          </div>
+          </Reveal>
         </section>
 
         {/* 9. Final CTA */}
@@ -323,6 +408,7 @@ export default function LandingPage() {
             <a href="#product">Product</a>
             <a href="#features">Features</a>
             <a href="#how">How it works</a>
+            <a href="#faq">FAQ</a>
             <button type="button" className="text-button" onClick={goToApp}>Sign in</button>
           </div>
         </div>

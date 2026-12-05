@@ -40,6 +40,11 @@ export const Interview = mongoose.models.Interview || mongoose.model('Interview'
 export const ChatThread = mongoose.models.ChatThread || mongoose.model('ChatThread', chatThreadSchema);
 
 export async function connectDatabase(uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/hirelens') {
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 4000 });
+  if (process.env.VERCEL && !process.env.MONGODB_URI?.trim()) {
+    throw new Error('Set MONGODB_URI in Vercel environment variables before deploying.');
+  }
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: process.env.VERCEL ? 10_000 : 4000,
+  });
   await Promise.all([Account.init(), Interview.init(), ChatThread.init()]);
 }

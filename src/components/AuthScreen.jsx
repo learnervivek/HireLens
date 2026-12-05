@@ -1,5 +1,5 @@
-import React from 'react';
-import { AudioLines, ShieldCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import { AudioLines, Loader2, ShieldCheck } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle.jsx';
 
 export function AuthLoading() {
@@ -16,8 +16,14 @@ export function AuthLoading() {
   );
 }
 
-export function AuthScreen({ authMode, authError, onSwitchMode, onSubmit }) {
+export function AuthScreen({ authMode, authError, authBusy = false, onSwitchMode, onSubmit }) {
   const isRegister = authMode === 'register';
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [touchedEmail, setTouchedEmail] = useState(false);
+
+  const emailInvalid = touchedEmail && email.trim().length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const passwordTooShort = isRegister && password.length > 0 && password.length < 10;
 
   return (
     <div className="auth-screen">
@@ -52,10 +58,14 @@ export function AuthScreen({ authMode, authError, onSwitchMode, onSubmit }) {
               type="email"
               autoComplete="email"
               placeholder="alex@company.com"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              onBlur={() => setTouchedEmail(true)}
               maxLength="254"
               required
               autoFocus={!isRegister}
             />
+            {emailInvalid && <small className="field-hint error">Enter a valid email address.</small>}
           </label>
           <label>
             Password
@@ -64,16 +74,29 @@ export function AuthScreen({ authMode, authError, onSwitchMode, onSubmit }) {
               type="password"
               autoComplete={isRegister ? 'new-password' : 'current-password'}
               placeholder={isRegister ? 'At least 10 characters' : 'Enter your password'}
+              value={password}
+              onChange={e => setPassword(e.target.value)}
               minLength="10"
               maxLength="256"
               required
             />
+            {isRegister && (
+              <small className={`field-hint ${passwordTooShort ? 'warn' : password.length >= 10 ? 'good' : ''}`}>
+                {password.length === 0
+                  ? 'Minimum 10 characters'
+                  : password.length < 10
+                    ? `${10 - password.length} more character${10 - password.length === 1 ? '' : 's'} needed`
+                    : 'Password length looks good'}
+              </small>
+            )}
           </label>
 
           {authError && <p className="error-note" role="alert">{authError}</p>}
 
-          <button type="submit" className="button primary auth-submit">
-            {isRegister ? 'Create account' : 'Sign in'}
+          <button type="submit" className="button primary auth-submit" disabled={authBusy}>
+            {authBusy
+              ? <><Loader2 size={15} className="spin" /> {isRegister ? 'Creating account…' : 'Signing in…'}</>
+              : (isRegister ? 'Create account' : 'Sign in')}
           </button>
         </form>
 

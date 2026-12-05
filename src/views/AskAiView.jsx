@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import {
   ArrowUpRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
   MessagesSquare,
   Plus,
   Send,
@@ -16,10 +20,9 @@ import { Badge, Button, Card, ConfirmDialog, EmptyState } from '../components/ui
 
 const SUGGESTED_PROMPTS = [
   "What were the candidate's strongest technical skills?",
-  'Which questions did the candidate struggle with?',
-  'Show evidence of problem-solving ability.',
-  'Which rubric criteria were not sufficiently covered?',
-  'Summarize the interview.',
+  'Identify unanswered rubric criteria.',
+  'Summarize problem-solving ability.',
+  'Show examples of communication strengths.',
 ];
 
 export function AskAiView({
@@ -40,8 +43,28 @@ export function AskAiView({
   onSendQuestion,
   onStopStream,
   onOpenCitation,
+  onAnnounce,
 }) {
   const [threadToDelete, setThreadToDelete] = useState(null);
+  const [copiedMessageId, setCopiedMessageId] = useState('');
+  const [expandedCitations, setExpandedCitations] = useState({});
+
+  async function handleCopyMessage(message) {
+    try {
+      await navigator.clipboard.writeText(message.text);
+      setCopiedMessageId(message.id);
+      onAnnounce?.('Response copied to clipboard');
+      window.setTimeout(() => {
+        setCopiedMessageId(prev => (prev === message.id ? '' : prev));
+      }, 1800);
+    } catch {
+      onAnnounce?.('Could not copy response', 'error');
+    }
+  }
+
+  function toggleCitationExpand(citationId) {
+    setExpandedCitations(prev => ({ ...prev, [citationId]: !prev[citationId] }));
+  }
   const selectedInterview = history.find(item => item.id === askInterviewId) ?? null;
   const criteria = selectedInterview?.rubric?.length ? selectedInterview.rubric : rubric;
   const coveredCount = selectedInterview
@@ -208,6 +231,17 @@ export function AskAiView({
                       </span>
                     )}
                     {message.stopped && <span className="qa-stopped">Stopped</span>}
+                    {message.role === 'assistant' && message.text && !message.streaming && (
+                      <button
+                        type="button"
+                        className="qa-copy-btn"
+                        aria-label="Copy AI response"
+                        onClick={() => void handleCopyMessage(message)}
+                      >
+                        {copiedMessageId === message.id ? <Check size={12} /> : <Copy size={12} />}
+                        {copiedMessageId === message.id ? 'Copied' : 'Copy'}
+                      </button>
+                    )}
                   </div>
                   {message.text && (
                     <p className={message.streaming ? 'streaming-text' : ''}>
@@ -224,16 +258,41 @@ export function AskAiView({
                   {!!message.citations?.length && (
                     <div className="qa-citations">
                       <span>Sources from transcript</span>
-                      {message.citations.map(citation => (
-                        <button key={citation.id} type="button" onClick={() => onOpenCitation(citation)}>
-                          <span className="qa-source-time tabular">{clock(citation.time)}</span>
-                          <span>
-                            <strong>“{citation.answer}”</strong>
-                            <small>Asked: {citation.question}</small>
-                          </span>
-                          <span className="qa-source-arrow" aria-hidden="true"><ArrowUpRight size={14} /></span>
-                        </button>
-                      ))}
+                      {message.citations.map(citation => {
+                        const isExpanded = Boolean(expandedCitations[citation.id]);
+                        return (
+                          <div key={citation.id} className="qa-citation-card">
+                            <div className="qa-citation-row">
+                              <button type="button" className="qa-citation-jump" onClick={() => onOpenCitation(citation)}>
+                                <span className="qa-source-time tabular">{clock(citation.time)}</span>
+                                <span>
+                                  <strong>“{citation.answer}”</strong>
+                                  <small>Asked: {citation.question}</small>
+                                </span>
+                                <span className="qa-source-arrow" aria-hidden="true"><ArrowUpRight size={14} /></span>
+                              </button>
+                              <button
+                                type="button"
+                                className="qa-citation-toggle"
+                                aria-expanded={isExpanded}
+                                aria-label={isExpanded ? 'Hide citation context' : 'Expand citation context'}
+                                onClick={() => toggleCitationExpand(citation.id)}
+                              >
+                                {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                              </button>
+                            </div>
+                            {isExpanded && (
+                              <div className="qa-citation-expand">
+                                <p><strong>Prompt context:</strong> {citation.question || 'Candidate statement during interview'}</p>
+                                <p><strong>Transcript excerpt:</strong> “{citation.answer}”</p>
+                                <button type="button" className="pin-jump-link" onClick={() => onOpenCitation(citation)}>
+                                  Open in Interview Room <ArrowUpRight size={12} />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

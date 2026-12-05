@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
   Bookmark,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Flag,
   Info,
   Lightbulb,
@@ -25,7 +27,18 @@ const recommendationTone = {
   insufficient_data: 'neutral',
 };
 
+const REPORT_SECTIONS = [
+  { id: 'rep-summary', label: 'Summary' },
+  { id: 'rep-skills', label: 'Skills' },
+  { id: 'rep-signals', label: 'Signals' },
+  { id: 'rep-coverage', label: 'Evidence' },
+  { id: 'rep-next', label: 'Next steps' },
+];
+
 export function CandidateReport({ session, report, onJumpToEntry, compact = false }) {
+  const [collapsedCriteria, setCollapsedCriteria] = useState({});
+  const [activeSection, setActiveSection] = useState('rep-summary');
+
   if (!report) return null;
 
   const recLabel = recommendationLabels[report.recommendation] ?? report.recommendation;
@@ -34,15 +47,48 @@ export function CandidateReport({ session, report, onJumpToEntry, compact = fals
   const flagHighlights = (report.highlights ?? []).filter(item => item.type === 'flag');
   const reportDate = formatShortDate(report.generatedAt || session.reportGeneratedAt || session.updatedAt || session.createdAt);
 
+  function toggleCriterion(criterionId) {
+    setCollapsedCriteria(prev => ({ ...prev, [criterionId]: !prev[criterionId] }));
+  }
+
+  function jumpToSection(sectionId) {
+    setActiveSection(sectionId);
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   return (
     <div className={`report-layout ${compact ? 'compact' : ''}`}>
+      {!compact && (
+        <nav className="report-section-nav no-print" aria-label="Report sections">
+          {REPORT_SECTIONS.map(section => (
+            <button
+              key={section.id}
+              type="button"
+              className={`report-nav-pill ${activeSection === section.id ? 'active' : ''}`}
+              onClick={() => jumpToSection(section.id)}
+            >
+              {section.label}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {/* 1 & 2. Executive Summary + Overall Assessment */}
-      <Card className="report-hero">
+      <Card id="rep-summary" className="report-hero">
         <div className="report-hero-grid">
           <div className="report-hero-copy">
             <div className="report-eyebrow-row">
               <span className="report-eyebrow">Candidate evaluation report</span>
-              <Badge tone={recTone} dot>AI recommendation: {recLabel}</Badge>
+              <Badge
+                tone={recTone}
+                dot
+                title="AI synthesis across rubric scores, transcript quotes, and highlights"
+              >
+                AI recommendation: {recLabel}
+              </Badge>
             </div>
             <h2>{session.name}</h2>
             <p className="report-meta">
@@ -62,7 +108,10 @@ export function CandidateReport({ session, report, onJumpToEntry, compact = fals
               <p className="report-summary">{report.summary}</p>
             </div>
           </div>
-          <div className="report-score-aside">
+          <div
+            className="report-score-aside"
+            title="Weighted score out of 100 derived from rubric criterion ratings and transcript coverage"
+          >
             <ScoreRing score={report.overallScore} label="Overall" />
             <span className="report-decision-note">
               <Info size={13} aria-hidden="true" />
@@ -73,33 +122,74 @@ export function CandidateReport({ session, report, onJumpToEntry, compact = fals
       </Card>
 
       {/* 3. Skill-wise Evaluation */}
-      <Card className="report-panel">
+      <Card id="rep-skills" className="report-panel">
         <CardHeader
           title="Skill-wise evaluation"
-          description="AI assessment per rubric criterion alongside direct transcript evidence."
+          description="AI assessment per rubric criterion alongside direct transcript evidence and interviewer overrides."
           icon={TrendingUp}
           iconTone="primary"
         />
+        <div className="report-legend no-print" aria-label="Evidence legend">
+          <span className="evidence-tag">Transcript evidence</span>
+          <span className="evidence-tag ai">AI interpretation</span>
+          <span className="evidence-tag human">Human-edited score</span>
+        </div>
         <div className="report-skill-grid">
           {report.rubricAssessment.map(row => {
             const entry = row.entryId ? session.entries?.find(item => item.id === row.entryId) : null;
+            const isHumanEdited = session.overrides?.[row.criterionId] !== undefined;
+            const hasDetails = Boolean(row.evidence || row.notes || entry);
+            const isCollapsed = Boolean(collapsedCriteria[row.criterionId]);
             return (
               <div key={row.criterionId} className="report-skill-row">
-                <ScoreBar
-                  label={`${row.group} · ${row.label}`}
-                  score={row.score}
-                  status={row.status}
-                  maxScore={RUBRIC_SCORE_MAX}
-                />
-                {(row.evidence || row.notes || entry) && (
+                <div className="report-skill-top">
+                  <div
+                    className="report-skill-bar-wrap"
+                    title={`Criterion score ${row.score}/${RUBRIC_SCORE_MAX} (${row.status})`}
+                  >
+                    <ScoreBar
+                      label={`${row.group} · ${row.label}`}
+                      score={row.score}
+                      status={row.status}
+                      maxScore={RUBRIC_SCORE_MAX}
+                    />
+                  </div>
+                  <div className="report-skill-badges">
+                    {isHumanEdited && (
+                      <span
+                        className="evidence-tag human"
+                        title="This criterion was manually scored or edited by the interviewer"
+                      >
+                        Human-edited
+                      </span>
+                    )}
+                    {hasDetails && (
+                      <button
+                        type="button"
+                        className="report-expand-btn no-print"
+                        aria-expanded={!isCollapsed}
+                        onClick={() => toggleCriterion(row.criterionId)}
+                      >
+                        {isCollapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
+                        {isCollapsed ? 'Show evidence' : 'Hide evidence'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {hasDetails && !isCollapsed && (
                   <div className="report-skill-meta">
                     {row.evidence && (
                       <blockquote className="report-quote">
-                        <span className="evidence-tag">Transcript quote</span>
+                        <span className="evidence-tag">Transcript evidence</span>
                         “{row.evidence}”
                       </blockquote>
                     )}
-                    {row.notes && <p className="report-ai-note">{row.notes}</p>}
+                    {row.notes && (
+                      <div className="report-ai-note-wrap">
+                        <span className="evidence-tag ai">AI interpretation</span>
+                        <p className="report-ai-note">{row.notes}</p>
+                      </div>
+                    )}
                     {entry && onJumpToEntry && (
                       <button
                         type="button"
@@ -119,7 +209,7 @@ export function CandidateReport({ session, report, onJumpToEntry, compact = fals
       </Card>
 
       {/* 4 & 5. Strong Signals and Red Flags */}
-      <div className="report-columns">
+      <div id="rep-signals" className="report-columns">
         <Card className="report-panel">
           <CardHeader
             title="Strong signals"
@@ -168,7 +258,7 @@ export function CandidateReport({ session, report, onJumpToEntry, compact = fals
       </div>
 
       {/* 6. Transcript Evidence & Question Coverage */}
-      <Card className="report-panel">
+      <Card id="rep-coverage" className="report-panel">
         <CardHeader
           title="Question coverage & transcript evidence"
           description="Prompt topics addressed by the candidate and verbatim evidence timestamps."
@@ -205,7 +295,7 @@ export function CandidateReport({ session, report, onJumpToEntry, compact = fals
       </Card>
 
       {/* 7 & 8. Suggested Follow-ups + AI Recommendation */}
-      <div className="report-columns">
+      <div id="rep-next" className="report-columns">
         <Card className="report-panel">
           <CardHeader
             title="Suggested follow-up questions"

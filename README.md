@@ -6,6 +6,14 @@ HireLens captures audio directly from your **microphone** and a **shared browser
 
 ---
 
+## Product Demo Video (1080p)
+
+[![Watch HireLens 1080p Launch Video](brag-output/brag.jpg)](brag-output/brag.mp4)
+
+> Click the preview above or open **[brag-output/brag.mp4](brag-output/brag.mp4)** to watch the 20-second 1080p product walkthrough.
+
+---
+
 ## Key Capabilities
 
 ### 1. Live Interview Room (`/app`)

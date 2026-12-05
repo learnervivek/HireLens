@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, LogOut, Plus } from 'lucide-react';
+import { AlertCircle, Check, LogOut, Plus, Search } from 'lucide-react';
 import { openAudioSource } from './audio.js';
 import {
   clock, createEmptySession, highlightLabels, isCovered, resolveMomentEntryId,
@@ -10,6 +10,7 @@ import { serializeChatMessages } from './lib/chat.js';
 import { createAskStreamPainter, readInterviewAskStream } from './lib/ask-stream.js';
 import { readableAnswer } from './lib/utils.js';
 import { AuthLoading, AuthScreen } from './components/AuthScreen.jsx';
+import { CommandPalette } from './components/CommandPalette.jsx';
 import { Modal } from './components/Modal.jsx';
 import { NewInterviewModal } from './components/NewInterviewModal.jsx';
 import { Sidebar } from './components/Sidebar.jsx';
@@ -33,12 +34,16 @@ const viewTitles = {
 export default function App() {
   const [session, setSession] = useState(createEmptySession);
   const [history, setHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [authBusy, setAuthBusy] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const [authError, setAuthError] = useState('');
   const [view, setView] = useState('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [historyPreset, setHistoryPreset] = useState(null);
   const [sources, setSources] = useState({});
   const [drafts, setDrafts] = useState({});
   const [selected, setSelected] = useState('');
@@ -53,6 +58,7 @@ export default function App() {
   const [draftInterviewQuestion, setDraftInterviewQuestion] = useState('');
   const [configured, setConfigured] = useState(null);
   const [notice, setNotice] = useState('');
+  const [noticeTone, setNoticeTone] = useState('success');
   const [audioError, setAudioError] = useState('');
   const [saveStatus, setSaveStatus] = useState('');
   const [analysis, setAnalysis] = useState({ pending: false, error: '', retry: 0 });
@@ -87,14 +93,31 @@ export default function App() {
   useEffect(() => { askThreadIdRef.current = askThreadId; }, [askThreadId]);
 
   useEffect(() => {
-    Promise.all([fetch('/api/status'), fetch('/api/auth/me')]).then(async ([status, me]) => {
-      const info = await status.json();
-      setConfigured(info.configured);
-      if (me.ok) {
+    if (!user) return;
+    function handleCommandShortcut(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen(open => !open);
+      }
+    }
+    window.addEventListener('keydown', handleCommandShortcut);
+    return () => window.removeEventListener('keydown', handleCommandShortcut);
+  }, [user]);
+
+  useEffect(() => {
+    const statusReq = fetch('/api/status')
+      .then(res => (res.ok ? res.json() : { configured: false }))
+      .catch(() => ({ configured: false }));
+    const meReq = fetch('/api/auth/me').catch(() => null);
+
+    Promise.all([statusReq, meReq]).then(async ([info, me]) => {
+      setConfigured(Boolean(info?.configured));
+      if (me?.ok) {
         const data = await me.json();
         setUser(data.user);
-        const saved = await fetch('/api/interviews');
-        if (saved.ok) setHistory((await saved.json()).interviews);
+        setHistoryLoading(true);
+        const saved = await fetch('/api/interviews').catch(() => null).finally(() => setHistoryLoading(false));
+        if (saved?.ok) setHistory((await saved.json()).interviews);
       }
     }).catch(() => setConfigured(false)).finally(() => setAuthLoading(false));
     return () => Object.values(connections.current).forEach(connection => connection.stop());
@@ -162,7 +185,7 @@ export default function App() {
   async function deleteInterview(interviewId) {
     const response = await fetch(`/api/interviews/${encodeURIComponent(interviewId)}`, { method: 'DELETE' }).catch(() => null);
     if (!response?.ok) {
-      announce('Could not delete this interview.');
+      announce('Could not delete this interview.', 'error');
       return;
     }
     setHistory(previous => previous.filter(item => item.id !== interviewId));
@@ -183,6 +206,7 @@ export default function App() {
   async function submitAuth(event) {
     event.preventDefault();
     setAuthError('');
+    setAuthBusy(true);
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form);
     try {
@@ -197,9 +221,11 @@ export default function App() {
       catch { throw new Error('The HireLens server needs a restart. Stop it and run npm run dev again.'); }
       if (!response.ok) throw new Error(result.error || 'Could not sign in.');
       setUser(result.user);
-      const saved = await fetch('/api/interviews');
+      setHistoryLoading(true);
+      const saved = await fetch('/api/interviews').finally(() => setHistoryLoading(false));
       if (saved.ok) setHistory((await saved.json()).interviews);
     } catch (error) { setAuthError(error.message); }
+    finally { setAuthBusy(false); }
   }
 
   async function signOut() {
@@ -415,8 +441,9 @@ export default function App() {
     return () => { clearTimeout(timer); controller.abort(); };
   }, [session.id, lastCandidate, session.rubric, analysis.retry]);
 
-  function announce(message) {
+  function announce(message, tone = 'success') {
     clearTimeout(toastTimer.current);
+    setNoticeTone(tone);
     setNotice(message);
     toastTimer.current = setTimeout(() => setNotice(''), 2600);
   }
@@ -568,10 +595,10 @@ export default function App() {
     announce(`Live moment saved at ${clock(time)}`);
   }
 
-  function pin(type, skillLabel = '') {
-    const entry = selectedEntry ?? session.entries.findLast(item => item.source === 'tab') ?? session.entries.at(-1);
+  function pin(type, skillLabel = '', targetEntry = null) {
+    const entry = targetEntry ?? selectedEntry ?? session.entries.findLast(item => item.source === 'tab') ?? session.entries.at(-1);
     if (!entry) return;
-    const exact = quote && entry.text.includes(quote) ? quote : entry.text;
+    const exact = (!targetEntry && quote && entry.text.includes(quote)) ? quote : entry.text;
     const mark = {
       id: crypto.randomUUID(),
       type,
@@ -580,10 +607,12 @@ export default function App() {
       quote: exact,
       ...(skillLabel ? { skillLabel } : {}),
     };
-    setSession(previous => ({ ...previous, pins: [...previous.pins, mark] }));
+    setSession(previous => ({ ...previous, pins: sortPinsByTime([...previous.pins, mark]) }));
     announce(`${highlightLabels[type]} pinned`);
-    window.getSelection()?.removeAllRanges();
-    setQuote('');
+    if (!targetEntry) {
+      window.getSelection()?.removeAllRanges();
+      setQuote('');
+    }
   }
 
   function toggleRubric(id) {
@@ -679,6 +708,7 @@ export default function App() {
       <AuthScreen
         authMode={authMode}
         authError={authError}
+        authBusy={authBusy}
         onSwitchMode={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setAuthError(''); }}
         onSubmit={submitAuth}
       />
@@ -708,6 +738,17 @@ export default function App() {
             <strong>{viewTitles[view] ?? view}</strong>
           </div>
           <div className="topbar-actions">
+            <button
+              type="button"
+              className="cmd-trigger-btn"
+              onClick={() => setCommandOpen(true)}
+              aria-label="Open command palette"
+              title="Search & quick actions (Ctrl/Cmd + K)"
+            >
+              <Search size={14} />
+              <span>Quick jump</span>
+              <kbd>⌘K</kbd>
+            </button>
             <ThemeToggle />
             <button type="button" className="button secondary topbar-signout" onClick={signOut}>
               <LogOut size={15} /> Sign out
@@ -722,12 +763,13 @@ export default function App() {
           <DashboardView
             user={user}
             history={history}
+            historyLoading={historyLoading}
             session={session}
             onNewInterview={openNew}
             onOpenInterview={item => loadSession(item)}
             onOpenReport={id => { setReportInterviewId(id); setView('report'); }}
             onOpenDemo={() => loadSession({ ...sample })}
-            onOpenHistory={() => setView('history')}
+            onOpenHistory={preset => { setHistoryPreset(preset ?? null); setView('history'); }}
             onOpenAsk={id => { if (id) void selectAskInterview(id); setView('ask'); }}
           />
         )}
@@ -802,13 +844,17 @@ export default function App() {
             onSendQuestion={sendInterviewQuestion}
             onStopStream={() => chatAbort.current?.abort()}
             onOpenCitation={openAnswerCitation}
+            onAnnounce={announce}
           />
         )}
 
         {view === 'history' && (
           <PastInterviewsView
             history={history}
+            historyLoading={historyLoading}
             activeSession={active || stopping}
+            initialPreset={historyPreset}
+            onClearPreset={() => setHistoryPreset(null)}
             onOpenInterview={item => {
               if (active || stopping) { announce('End the current interview to open a saved scorecard'); return; }
               loadSession(item);
@@ -829,6 +875,7 @@ export default function App() {
             configured={configured}
             onOpenGuide={() => setDialog('help')}
             onSignOut={signOut}
+            onAnnounce={announce}
           />
         )}
       </main>
@@ -855,12 +902,22 @@ export default function App() {
       />
 
       {dialog === 'help' && (
-        <Modal title="Capture guide" onClose={() => setDialog('')}>
+        <Modal title="Capture guide & shortcuts" onClose={() => setDialog('')}>
           <div className="help-content">
             <p><strong>Microphone (Interviewer):</strong> Click Microphone in the bottom control bar and allow microphone access in your browser.</p>
             <p><strong>Browser tab (Candidate):</strong> In desktop Chrome or Edge, click Browser tab, select the video-call tab, and enable <strong>Share tab audio</strong>.</p>
-            <p><strong>Evidence &amp; highlights:</strong> Click any transcript line or drag-select a quote, then pin it as a <strong>Strong Signal</strong> or <strong>Red Flag</strong>. Use <strong>Mark moment</strong> during a live call to save a timestamp bookmark.</p>
+            <p><strong>Evidence &amp; highlights:</strong> Click any transcript line or hover over a row to pin it as a <strong>Strong Signal</strong> or <strong>Red Flag</strong>, or press <strong>Mark moment</strong> during a live call.</p>
             <p><strong>Autosave:</strong> Logged-in sessions sync automatically to MongoDB during and after the interview.</p>
+            <div className="shortcut-guide">
+              <strong>Keyboard shortcuts</strong>
+              <ul>
+                <li><span>Command palette</span><kbd>Ctrl / Cmd + K</kbd></li>
+                <li><span>Mark live moment</span><kbd>M</kbd></li>
+                <li><span>Bookmark selected line</span><kbd>B</kbd></li>
+                <li><span>Collapse / expand room panels</span><kbd>1 · 2 · 3</kbd></li>
+                <li><span>Close dialog or palette</span><kbd>Esc</kbd></li>
+              </ul>
+            </div>
           </div>
           <div className="modal-actions" style={{ marginTop: 18 }}>
             <button type="button" className="button primary" onClick={() => setDialog('')}>Got it</button>
@@ -868,8 +925,28 @@ export default function App() {
         </Modal>
       )}
 
-      <div className={`toast ${notice ? 'visible' : ''}`} role="status">
-        {notice && <><Check size={15} /> {notice}</>}
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        history={history}
+        hasActiveSession={hasActiveSession}
+        activeSessionRunning={active || stopping}
+        onNavigate={target => setView(target)}
+        onNewInterview={openNew}
+        onOpenInterview={item => {
+          if (active || stopping) { announce('End the current interview to open a saved scorecard', 'error'); return; }
+          loadSession(item);
+        }}
+        onOpenGuide={() => setDialog('help')}
+      />
+
+      <div className={`toast ${notice ? 'visible' : ''} tone-${noticeTone}`} role="status">
+        {notice && (
+          <>
+            {noticeTone === 'error' ? <AlertCircle size={15} /> : <Check size={15} />}
+            {notice}
+          </>
+        )}
       </div>
     </div>
   );

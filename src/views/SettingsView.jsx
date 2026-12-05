@@ -4,13 +4,18 @@ import { rubric } from '../interview.js';
 import { useTheme } from '../lib/theme.js';
 import { Badge, Button, Card, CardHeader } from '../components/ui/index.js';
 
-export function SettingsView({ user, configured, onOpenGuide, onSignOut }) {
+export function SettingsView({ user, configured, onOpenGuide, onSignOut, onAnnounce }) {
   const { preference, setTheme } = useTheme();
   const themes = [
     { id: 'light', label: 'Light', icon: Sun },
     { id: 'dark', label: 'Dark', icon: Moon },
     { id: 'system', label: 'System', icon: Laptop },
   ];
+
+  function handleThemeChange(id, label) {
+    setTheme(id);
+    onAnnounce?.(`Theme updated to ${label}`);
+  }
 
   return (
     <div className="page settings-page">
@@ -39,7 +44,7 @@ export function SettingsView({ user, configured, onOpenGuide, onSignOut }) {
                     role="radio"
                     aria-checked={selected}
                     className={`theme-option ${selected ? 'is-selected' : ''}`}
-                    onClick={() => setTheme(option.id)}
+                    onClick={() => handleThemeChange(option.id, option.label)}
                   >
                     <Icon size={15} aria-hidden="true" />
                     <span>{option.label}</span>

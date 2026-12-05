@@ -1,0 +1,2 @@
+Introducing HireLens: browser-native live interview intelligence.
+Capture microphone and meeting-tab audio side by side, pin candidate evidence to your rubric in real time, and ship verifiable reports with zero installs and zero meeting bots.

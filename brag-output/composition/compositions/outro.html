@@ -1,0 +1,111 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .outro-stage {
+      position: absolute;
+      inset: 0;
+      background: #0B1120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 88px 130px;
+    }
+    .outro-halo {
+      position: absolute;
+      width: 980px;
+      height: 480px;
+      left: 470px;
+      top: 300px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(79, 70, 229, 0.32) 0%, rgba(79, 70, 229, 0.08) 52%, rgba(11, 17, 32, 0) 76%);
+      pointer-events: none;
+    }
+    .outro-lockup {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+    }
+    .outro-mark-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .outro-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: #4F46E5;
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      box-shadow: 0 12px 34px rgba(79, 70, 229, 0.42);
+    }
+    .outro-wordmark {
+      font-size: 76px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: #FFFFFF;
+    }
+    .outro-tagline {
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #E2E8F0;
+    }
+    .outro-meta {
+      margin-top: 8px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: #111827;
+      border: 1px solid #334155;
+      font-size: 28px;
+      font-weight: 500;
+      color: #CBD5E1;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-outro" data-width="1920" data-height="1080">
+    <div class="outro-stage">
+      <div id="outro-halo" class="outro-halo" data-layout-ignore></div>
+      <div class="outro-lockup">
+        <div id="outro-mark" class="outro-mark-row">
+          <span class="outro-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/>
+            </svg>
+          </span>
+          <span class="outro-wordmark">HireLens</span>
+        </div>
+        <h2 id="outro-tagline" class="outro-tagline">Every Interview. Captured. Understood.</h2>
+        <div id="outro-meta" class="outro-meta">Browser-native · Live Transcription · Structured Scorecards</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // Scene local time [0, 2.5] maps to global [17.5, 20.0]
+      // beat-locked: 0.0s local (~17.47s strong_beat 0.99, RMS 0.949)
+      tl.fromTo("#outro-halo", { opacity: 0.35, scale: 0.92 }, { opacity: 0.9, scale: 1.05, duration: 0.85, ease: "power2.out" }, 0);
+      tl.fromTo("#outro-mark", { opacity: 0, scale: 0.94, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.34, ease: "power4.out" }, 0.02);
+      tl.fromTo("#outro-tagline", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.30, ease: "power3.out" }, 0.14);
+      tl.fromTo("#outro-meta", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 0.24);
+      // Audio energy gently decays (18.5s RMS = 0.34 -> halo settles quietly while logo stays razor sharp)
+      tl.to("#outro-halo", { opacity: 0.55, scale: 1.0, duration: 1.3, ease: "power1.out" }, 1.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-outro"] = tl;
+    })();
+  </script>
+</template>

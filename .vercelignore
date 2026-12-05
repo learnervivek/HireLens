@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.git/
+.next/
+node_modules/
+test/
+test-results/
+playwright-report/
+playwright.config.js
+HireLens-Pitch-Deck.pptx
+HACKATHON.md
+brag-output/

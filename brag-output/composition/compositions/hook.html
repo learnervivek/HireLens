@@ -1,0 +1,132 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .hook-stage {
+      position: absolute;
+      inset: 0;
+      background: #0B1120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 88px 130px;
+    }
+    .hook-halo {
+      position: absolute;
+      width: 1120px;
+      height: 540px;
+      left: 400px;
+      top: 270px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(79, 70, 229, 0.28) 0%, rgba(79, 70, 229, 0.06) 52%, rgba(11, 17, 32, 0) 76%);
+      pointer-events: none;
+    }
+    .hook-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 1220px;
+    }
+    .hook-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: #111827;
+      border: 1px solid #334155;
+      color: #F8FAFC;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 36px;
+    }
+    .hook-logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #4F46E5;
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+    }
+    .hook-headline {
+      font-size: 92px;
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: #F8FAFC;
+      margin-bottom: 30px;
+    }
+    .hook-accent {
+      color: #A5B4FC;
+    }
+    .hook-claim {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 30px;
+      border-radius: 12px;
+      background: #172133;
+      border: 1px solid #334155;
+      font-size: 28px;
+      font-weight: 500;
+      color: #E2E8F0;
+    }
+    .hook-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4ADE80;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-hook" data-width="1920" data-height="1080">
+    <div class="hook-stage">
+      <div id="hook-halo" class="hook-halo" data-layout-ignore></div>
+      <div id="hook-content" class="hook-content">
+        <div id="hook-brand" class="hook-brand">
+          <span class="hook-logo-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/>
+            </svg>
+          </span>
+          <span>HireLens</span>
+        </div>
+
+        <h1 id="hook-title" class="hook-headline">
+          Make Every <span class="hook-accent">Interview</span> Count.
+        </h1>
+
+        <div id="hook-claim" class="hook-claim">
+          <span class="hook-dot" aria-hidden="true"></span>
+          <span>Zero installs, zero meeting bots</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // Hero title starts crisp at t=0 so frame 0 is never blank; badge arrives cleanly at 0.45s
+      tl.fromTo("#hook-halo", { opacity: 0.45, scale: 0.96 }, { opacity: 0.78, scale: 1.04, duration: 2.2, ease: "power2.out" }, 0);
+      tl.fromTo("#hook-brand", { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.4 }, 0);
+      tl.fromTo("#hook-title", { opacity: 1, scale: 0.985 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 0);
+      tl.fromTo("#hook-claim", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.45);
+      // Clean exit transition into app room (0.25s)
+      tl.fromTo("#hook-content", { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.03, duration: 0.25, ease: "power2.in" }, 2.52);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-hook"] = tl;
+    })();
+  </script>
+</template>

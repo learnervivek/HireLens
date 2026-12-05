@@ -1,20 +1,24 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   Clock,
   FileBarChart,
   Mic,
   Plus,
+  Search,
   Sparkles,
   Users,
+  X,
 } from 'lucide-react';
 import { clock } from '../interview.js';
 import { formatShortDate, getGreeting, initials } from '../lib/utils.js';
-import { Badge, Button, Card, CardHeader, EmptyState } from '../components/ui/index.js';
+import { Badge, Button, Card, CardHeader, EmptyState, Skeleton } from '../components/ui/index.js';
 
 export function DashboardView({
   user,
   history,
+  historyLoading = false,
   session,
   onNewInterview,
   onOpenInterview,
@@ -23,6 +27,9 @@ export function DashboardView({
   onOpenHistory,
   onOpenAsk,
 }) {
+  const [recentQuery, setRecentQuery] = useState('');
+  const [recentStatus, setRecentStatus] = useState('all');
+
   const stats = useMemo(() => {
     const total = history.length;
     const now = Date.now();
@@ -38,7 +45,17 @@ export function DashboardView({
     return { total, thisWeek, reports, avgDuration };
   }, [history]);
 
-  const recentInterviews = history.slice(0, 6);
+  const recentInterviews = useMemo(() => {
+    const q = recentQuery.trim().toLowerCase();
+    return history
+      .filter(item => {
+        if (recentStatus === 'report' && !item.report) return false;
+        if (recentStatus === 'transcript' && item.report) return false;
+        if (q && !`${item.name} ${item.role}`.toLowerCase().includes(q)) return false;
+        return true;
+      })
+      .slice(0, 6);
+  }, [history, recentQuery, recentStatus]);
 
   const recentActivity = useMemo(() => {
     const events = [];
@@ -70,6 +87,13 @@ export function DashboardView({
   const hasCurrentDraft = session && session.status !== 'idle' && !session.demo;
   const greeting = getGreeting();
 
+  const metricCards = [
+    { label: 'Total interviews', value: stats.total, hint: 'View all', preset: {} },
+    { label: 'Interviews this week', value: stats.thisWeek, hint: 'Last 7 days', preset: { dateFilter: '7d' } },
+    { label: 'Reports generated', value: stats.reports, hint: 'Filter reports', preset: { statusFilter: 'report' } },
+    { label: 'Avg. interview duration', value: stats.avgDuration, hint: 'Sort by duration', preset: { sortBy: 'duration', sortDir: 'desc' } },
+  ];
+
   return (
     <div className="page dashboard-page">
       <header className="page-title">
@@ -91,25 +115,41 @@ export function DashboardView({
       </header>
 
       <section className="dash-overview" aria-label="Overview">
-        <div className="dash-stat">
-          <span className="dash-stat-label">Total interviews</span>
-          <strong className="dash-stat-value tabular">{stats.total}</strong>
-        </div>
-        <div className="dash-stat">
-          <span className="dash-stat-label">Interviews this week</span>
-          <strong className="dash-stat-value tabular">{stats.thisWeek}</strong>
-        </div>
-        <div className="dash-stat">
-          <span className="dash-stat-label">Reports generated</span>
-          <strong className="dash-stat-value tabular">{stats.reports}</strong>
-        </div>
-        <div className="dash-stat">
-          <span className="dash-stat-label">Avg. interview duration</span>
-          <strong className="dash-stat-value tabular">{stats.avgDuration}</strong>
-        </div>
+        {metricCards.map(metric => (
+          <button
+            key={metric.label}
+            type="button"
+            className="dash-stat dash-stat-btn"
+            onClick={() => onOpenHistory(metric.preset)}
+            title={`${metric.label} — ${metric.hint}`}
+          >
+            <span className="dash-stat-head">
+              <span className="dash-stat-label">{metric.label}</span>
+              <ArrowUpRight size={13} className="dash-stat-arrow" aria-hidden="true" />
+            </span>
+            {historyLoading ? (
+              <Skeleton width={56} height={28} />
+            ) : (
+              <strong className="dash-stat-value tabular">{metric.value}</strong>
+            )}
+          </button>
+        ))}
       </section>
 
-      {history.length === 0 ? (
+      {historyLoading ? (
+        <Card className="dash-loading-card">
+          <div className="dash-skeleton-list" aria-label="Loading interviews">
+            {[1, 2, 3].map(n => (
+              <div key={n} className="dash-skeleton-row">
+                <Skeleton width="28%" height={16} />
+                <Skeleton width="22%" height={14} />
+                <Skeleton width="14%" height={14} />
+                <Skeleton width="12%" height={18} radius={999} />
+              </div>
+            ))}
+          </div>
+        </Card>
+      ) : history.length === 0 ? (
         <Card className="dash-empty-card">
           <EmptyState
             icon={Mic}
@@ -135,60 +175,96 @@ export function DashboardView({
               title="Recent interviews"
               description="Open a saved transcript or review its candidate evaluation."
               action={
-                <Button variant="ghost" size="sm" onClick={onOpenHistory}>
+                <Button variant="ghost" size="sm" onClick={() => onOpenHistory({})}>
                   View all <ArrowRight size={14} />
                 </Button>
               }
             />
-            <div className="table-wrap">
-              <table className="hl-table">
-                <thead>
-                  <tr>
-                    <th>Candidate</th>
-                    <th>Position</th>
-                    <th>Date</th>
-                    <th>Duration</th>
-                    <th>Status</th>
-                    <th className="align-right">Report</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentInterviews.map(item => (
-                    <tr key={item.id}>
-                      <td>
-                        <button
-                          type="button"
-                          className="table-link-cell"
-                          onClick={() => onOpenInterview(item)}
-                        >
-                          <span className="id-avatar sm">{initials(item.name)}</span>
-                          <strong>{item.name}</strong>
-                        </button>
-                      </td>
-                      <td className="text-secondary">{item.role}</td>
-                      <td className="text-secondary tabular">{formatShortDate(item.updatedAt || item.createdAt)}</td>
-                      <td className="text-secondary tabular">{clock(item.elapsed)}</td>
-                      <td>
-                        {item.report ? (
-                          <Badge tone="success" dot>Report ready</Badge>
-                        ) : (
-                          <Badge tone="neutral">Transcript saved</Badge>
-                        )}
-                      </td>
-                      <td className="align-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onOpenReport(item.id)}
-                        >
-                          {item.report ? 'View report' : 'Generate'}
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="dash-recent-tools">
+              <label className="search-field dash-recent-search">
+                <Search size={14} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={recentQuery}
+                  onChange={e => setRecentQuery(e.target.value)}
+                  placeholder="Filter recent candidates…"
+                  aria-label="Filter recent interviews"
+                />
+                {recentQuery && (
+                  <button type="button" className="icon-button" onClick={() => setRecentQuery('')} aria-label="Clear filter">
+                    <X size={13} />
+                  </button>
+                )}
+              </label>
+              <select
+                aria-label="Filter recent status"
+                className="dash-status-select"
+                value={recentStatus}
+                onChange={e => setRecentStatus(e.target.value)}
+              >
+                <option value="all">All statuses</option>
+                <option value="report">Report ready</option>
+                <option value="transcript">Transcript saved</option>
+              </select>
             </div>
+            {recentInterviews.length === 0 ? (
+              <EmptyState
+                icon={Search}
+                title="No matching recent interviews"
+                description="Try clearing the search or status filter."
+                action={<Button size="sm" onClick={() => { setRecentQuery(''); setRecentStatus('all'); }}>Reset filter</Button>}
+              />
+            ) : (
+              <div className="table-wrap">
+                <table className="hl-table">
+                  <thead>
+                    <tr>
+                      <th>Candidate</th>
+                      <th>Position</th>
+                      <th>Date</th>
+                      <th>Duration</th>
+                      <th>Status</th>
+                      <th className="align-right">Report</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentInterviews.map(item => (
+                      <tr key={item.id}>
+                        <td>
+                          <button
+                            type="button"
+                            className="table-link-cell"
+                            onClick={() => onOpenInterview(item)}
+                          >
+                            <span className="id-avatar sm">{initials(item.name)}</span>
+                            <strong>{item.name}</strong>
+                          </button>
+                        </td>
+                        <td className="text-secondary">{item.role}</td>
+                        <td className="text-secondary tabular">{formatShortDate(item.updatedAt || item.createdAt)}</td>
+                        <td className="text-secondary tabular">{clock(item.elapsed)}</td>
+                        <td>
+                          {item.report ? (
+                            <Badge tone="success" dot>Report ready</Badge>
+                          ) : (
+                            <Badge tone="neutral">Transcript saved</Badge>
+                          )}
+                        </td>
+                        <td className="align-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onOpenReport(item.id)}
+                          >
+                            {item.report ? 'View report' : 'Generate'}
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </Card>
 
           <div className="dash-side">

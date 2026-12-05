@@ -1,0 +1,383 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .cap-stage {
+      position: absolute;
+      inset: 0;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 96px;
+    }
+    .cap-ambient {
+      position: absolute;
+      width: 1400px;
+      height: 760px;
+      left: 260px;
+      top: 160px;
+      border-radius: 40px;
+      background: radial-gradient(ellipse at center, rgba(79, 70, 229, 0.14) 0%, rgba(248, 250, 252, 0) 70%);
+      pointer-events: none;
+    }
+    .cap-kicker-bar {
+      position: relative;
+      z-index: 2;
+      width: 1520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .cap-step-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #172033;
+    }
+    .cap-step-sub {
+      font-size: 20px;
+      font-weight: 500;
+      color: #475569;
+    }
+    .app-frame {
+      position: relative;
+      z-index: 2;
+      width: 1520px;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(23, 32, 51, 0.10);
+      overflow: hidden;
+    }
+    .app-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 28px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    .app-session-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #B91C1C;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #DC2626;
+    }
+    .candidate-meta {
+      font-size: 20px;
+      color: #475569;
+    }
+    .candidate-meta strong {
+      color: #172033;
+      font-weight: 700;
+    }
+    .source-pills {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid #E5E7EB;
+      background: #F8FAFC;
+      font-size: 16px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .source-pill.connected {
+      background: #EEF2FF;
+      border-color: #C7D2FE;
+      color: #3730A3;
+    }
+    .app-body {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      min-height: 640px;
+    }
+    .transcript-pane {
+      padding: 26px 30px;
+      border-right: 1px solid #E5E7EB;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    .pane-head h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #172033;
+    }
+    .pane-count {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #475569;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .entry-row {
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      display: grid;
+      gap: 8px;
+    }
+    .entry-row.candidate {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+    }
+    .speaker-pill {
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .speaker-pill.mic {
+      background: #F1F5F9;
+      color: #334155;
+    }
+    .speaker-pill.tab {
+      background: #EEF2FF;
+      color: #3730A3;
+    }
+    .entry-time {
+      color: #475569;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .entry-text {
+      font-size: 28px;
+      line-height: 1.38;
+      color: #172033;
+    }
+    .interim-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      color: #3730A3;
+      font-size: 16px;
+      font-weight: 600;
+      align-self: flex-start;
+    }
+    .side-pane {
+      padding: 26px 28px;
+      background: #FCFDFE;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .side-card {
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      display: grid;
+      gap: 12px;
+    }
+    .side-card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      color: #172033;
+    }
+    .rubric-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 9px;
+      background: #F8FAFC;
+      border: 1px solid #E5E7EB;
+      font-size: 16px;
+      color: #172033;
+      font-weight: 500;
+    }
+    .status-chip {
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .status-chip.done {
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .status-chip.pending {
+      background: #F1F5F9;
+      color: #475569;
+    }
+    .cursor-pointer {
+      position: absolute;
+      left: 1180px;
+      top: 128px;
+      z-index: 10;
+      color: #172033;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-capture" data-width="1920" data-height="1080">
+    <div class="cap-stage">
+      <div id="cap-ambient" class="cap-ambient" data-layout-ignore></div>
+
+      <div id="cap-kicker" class="cap-kicker-bar">
+        <span class="cap-step-title">Dual-source audio in one timeline</span>
+        <span class="cap-step-sub" data-layout-ignore>Chrome &amp; Edge · 16 kHz WebSocket streaming</span>
+      </div>
+
+      <div id="cap-frame" class="app-frame">
+        <div class="app-topbar" data-layout-ignore>
+          <div class="app-session-left">
+            <span class="rec-badge">
+              <span class="rec-dot" aria-hidden="true"></span>
+              Recording live
+            </span>
+            <span class="candidate-meta">
+              <strong>Jordan Lee</strong> · Senior Backend Engineer · 04:28
+            </span>
+          </div>
+          <div class="source-pills">
+            <span class="source-pill connected">Microphone · Interviewer</span>
+            <span id="cap-tab-pill" class="source-pill">Browser tab · Candidate</span>
+          </div>
+        </div>
+
+        <div class="app-body">
+          <div class="transcript-pane">
+            <div class="pane-head" data-layout-ignore>
+              <h2>Live transcript</h2>
+              <span class="pane-count">3 segments</span>
+            </div>
+
+            <div id="cap-line-1" class="entry-row">
+              <div class="entry-meta" data-layout-ignore>
+                <span class="speaker-pill mic">Interviewer</span>
+                <time class="entry-time">04:12</time>
+              </div>
+              <p class="entry-text">How do we limit API rates across servers?</p>
+            </div>
+
+            <div id="cap-line-2" class="entry-row candidate">
+              <div class="entry-meta" data-layout-ignore>
+                <span class="speaker-pill tab">Candidate</span>
+                <time class="entry-time">04:28</time>
+              </div>
+              <p class="entry-text">Per user or per API key? Short bursts?</p>
+            </div>
+
+            <div id="cap-line-3" class="entry-row candidate">
+              <div class="entry-meta" data-layout-ignore>
+                <span class="speaker-pill tab">Candidate</span>
+                <time class="entry-time">04:55</time>
+              </div>
+              <p class="entry-text">Token bucket in Redis with an atomic update.</p>
+            </div>
+
+            <div id="cap-interim" class="interim-pill" data-layout-ignore>Transcribing candidate response live…</div>
+          </div>
+
+          <div class="side-pane" data-layout-ignore>
+            <div class="side-card">
+              <h3>Skill rubric</h3>
+              <div class="rubric-item">
+                <span>Clarifies requirements</span>
+                <span class="status-chip done">Covered</span>
+              </div>
+              <div class="rubric-item">
+                <span>Defines components &amp; data flow</span>
+                <span class="status-chip pending">Listening…</span>
+              </div>
+              <div class="rubric-item">
+                <span>Explains trade-offs &amp; failure modes</span>
+                <span class="status-chip pending">Pending</span>
+              </div>
+            </div>
+            <div class="side-card">
+              <h3>Prompt</h3>
+              <p style="font-size: 17px; line-height: 1.5; color: #334155;">Design a rate limiter for a public API.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="cap-cursor" class="cursor-pointer" aria-hidden="true" data-layout-ignore>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="#172033" stroke="#FFFFFF" stroke-width="1.6">
+            <path d="M4 3l7 17 2.5-6.5L20 11 4 3z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // Scene local time [0, 5.2] maps to global [2.8, 8.0]
+      // RMS envelope at 3.27s (0.47s local) = 0.15, at 4.39s (1.59s local) = 0.435, at 6.00s (3.20s local) = 0.415
+      tl.fromTo("#cap-kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.05);
+      tl.fromTo("#cap-frame", { opacity: 0, scale: 0.965, y: 18 }, { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: "power4.out" }, 0.08);
+
+      // Simulated cursor moves to Browser tab pill and clicks at global 3.27s (local 0.47s)
+      // beat-grid: tap at 0.47s
+      tl.fromTo("#cap-cursor", { opacity: 0, x: 90, y: 45 }, { opacity: 1, x: 180, y: -76, duration: 0.35, ease: "power2.out" }, 0.12);
+      tl.to("#cap-tab-pill", { backgroundColor: "#EEF2FF", borderColor: "#C7D2FE", color: "#3730A3", duration: 0.14 }, 0.47);
+      tl.to("#cap-cursor", { scale: 0.86, duration: 0.08 }, 0.47);
+      tl.to("#cap-cursor", { scale: 1, opacity: 0, duration: 0.25 }, 0.58);
+
+      // Staggered live segments aligned to beat grid (every other beat)
+      // beat-grid: line 1 at 0.60s (3.40s global), line 2 at 1.59s (4.39s global), line 3 at 2.54s (5.34s global)
+      tl.fromTo("#cap-line-1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.60);
+      tl.fromTo("#cap-line-2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 1.59);
+      tl.fromTo("#cap-interim", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 2.10);
+      tl.to("#cap-interim", { opacity: 0, duration: 0.16 }, 2.45);
+      tl.fromTo("#cap-line-3", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.40, ease: "power4.out" }, 2.54);
+      tl.fromTo("#cap-ambient", { opacity: 0.45 }, { opacity: 0.85, duration: 1.4, ease: "power2.out" }, 2.54);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-capture"] = tl;
+    })();
+  </script>
+</template>

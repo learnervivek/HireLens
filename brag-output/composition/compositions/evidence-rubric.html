@@ -1,0 +1,322 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .rub-stage {
+      position: absolute;
+      inset: 0;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 96px;
+    }
+    .rub-kicker-bar {
+      width: 1520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .rub-step-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #172033;
+    }
+    .rub-step-sub {
+      font-size: 20px;
+      font-weight: 500;
+      color: #475569;
+    }
+    .rub-grid {
+      width: 1520px;
+      display: grid;
+      grid-template-columns: 1.08fr 1fr 0.92fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .panel {
+      background: #FFFFFF;
+      border: 2px solid #E5E7EB;
+      border-radius: 16px;
+      box-shadow: 0 18px 42px rgba(23, 32, 51, 0.07);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    .panel-head h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #172033;
+    }
+    .panel-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .quote-card {
+      padding: 18px;
+      border-radius: 12px;
+      border: 2px solid #C7D2FE;
+      background: #EEF2FF;
+      display: grid;
+      gap: 10px;
+    }
+    .quote-card p {
+      font-size: 28px;
+      line-height: 1.4;
+      color: #172033;
+      font-weight: 500;
+    }
+    .pin-toolbar {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .pin-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .pin-btn.strong {
+      background: #15803D;
+      color: #FFFFFF;
+      border: 1px solid #166534;
+    }
+    .pin-btn.flag {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+    }
+    .coverage-wrap {
+      display: grid;
+      gap: 8px;
+    }
+    .coverage-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .coverage-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      overflow: hidden;
+    }
+    .coverage-fill {
+      height: 100%;
+      width: 100%;
+      background: #4F46E5;
+      transform-origin: left center;
+    }
+    .criterion-row {
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1px solid #E5E7EB;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #172033;
+    }
+    .criterion-row.covered {
+      border-color: #BBF7D0;
+      background: #F0FDF4;
+    }
+    .badge-covered {
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #DCFCE7;
+      color: #166534;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .followup-box {
+      margin-top: auto;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      display: grid;
+      gap: 6px;
+    }
+    .followup-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3730A3;
+    }
+    .followup-box p {
+      font-size: 17px;
+      line-height: 1.45;
+      font-weight: 600;
+      color: #172033;
+    }
+    .hl-item {
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid #E5E7EB;
+      border-left: 5px solid #15803D;
+      background: #FFFFFF;
+      display: grid;
+      gap: 8px;
+    }
+    .hl-item.amber {
+      border-left-color: #B45309;
+      background: #FFFDF7;
+    }
+    .hl-type {
+      font-size: 14px;
+      font-weight: 700;
+      color: #166534;
+    }
+    .hl-type.amber {
+      color: #92400E;
+    }
+    .hl-quote {
+      font-size: 17px;
+      line-height: 1.45;
+      color: #172033;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-rubric" data-width="1920" data-height="1080">
+    <div class="rub-stage">
+      <div id="rub-kicker" class="rub-kicker-bar">
+        <span class="rub-step-title">Pin evidence &amp; map rubric live</span>
+        <span class="rub-step-sub" data-layout-ignore>Verbatim transcript quotes linked to score criteria</span>
+      </div>
+
+      <div class="rub-grid">
+        <!-- Left: Selected Candidate Quote + Pin Action -->
+        <div id="rub-col-1" class="panel">
+          <div class="panel-head" data-layout-ignore>
+            <h2>Live transcript</h2>
+            <span class="panel-tag">04:55 · Candidate</span>
+          </div>
+          <div id="rub-quote-box" class="quote-card">
+            <span data-layout-ignore style="font-size: 14px; font-weight: 700; color: #3730A3;">Selected candidate utterance</span>
+            <p>“Token bucket in Redis with an atomic Lua script.”</p>
+          </div>
+          <div class="pin-toolbar" data-layout-ignore>
+            <div id="rub-pin-btn" class="pin-btn strong">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>Strong Signal</span>
+            </div>
+            <div class="pin-btn flag">
+              <span>Red Flag</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Skill Rubric + Follow-up -->
+        <div id="rub-col-2" class="panel" data-hold>
+          <div class="panel-head" data-layout-ignore>
+            <h2>Skill rubric</h2>
+            <span id="rub-count-tag" class="panel-tag">4 of 6 covered</span>
+          </div>
+          <div class="coverage-wrap" data-layout-ignore>
+            <div class="coverage-meta">
+              <span>Rubric coverage</span>
+              <span>67%</span>
+            </div>
+            <div class="coverage-track">
+              <div id="rub-meter" class="coverage-fill"></div>
+            </div>
+          </div>
+          <div class="criterion-row covered" data-layout-ignore>
+            <span>Clarifies requirements</span>
+            <span class="badge-covered">AI evidence</span>
+          </div>
+          <div id="rub-crit-target" class="criterion-row covered" data-layout-ignore>
+            <span>Defines components &amp; data flow</span>
+            <span class="badge-covered">Covered</span>
+          </div>
+          <div class="criterion-row" data-layout-ignore>
+            <span>Explains trade-offs &amp; failure modes</span>
+            <span class="panel-tag">Next</span>
+          </div>
+          <div id="rub-followup" class="followup-box">
+            <span class="followup-label" data-layout-ignore>Suggested next probe</span>
+            <p data-layout-ignore>“What happens if Redis goes down?”</p>
+          </div>
+        </div>
+
+        <!-- Right: Highlights Rail -->
+        <div id="rub-col-3" class="panel">
+          <div class="panel-head" data-layout-ignore>
+            <h2>Highlights</h2>
+            <span class="panel-tag">2 saved</span>
+          </div>
+          <div id="rub-hl-1" class="hl-item" data-layout-ignore>
+            <span class="hl-type">Strong Signal · 04:28</span>
+            <p class="hl-quote">“Per user or per API key? Short bursts?”</p>
+          </div>
+          <div id="rub-hl-2" class="hl-item amber" data-layout-ignore>
+            <span class="hl-type amber">Strong Signal · 04:55 · Defines data flow</span>
+            <p class="hl-quote">“Atomic Lua script in Redis for token bucket”</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // Scene local time [0, 5.2] maps to global [8.0, 13.2]
+      // Strong cue 8.74s global = 0.74s local (RMS 0.895)
+      // Next beat 10.37s global = 2.37s local (RMS 0.744)
+      tl.fromTo("#rub-kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.04);
+      tl.fromTo("#rub-col-1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.10);
+      tl.fromTo("#rub-col-2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.22);
+      tl.fromTo("#rub-col-3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.34);
+
+      // beat-locked: 0.74s local (8.74s global strong_beat 0.99) -> pin click & rubric surge
+      tl.fromTo("#rub-pin-btn", { scale: 1 }, { scale: 0.94, duration: 0.09, ease: "power2.in" }, 0.74);
+      tl.to("#rub-pin-btn", { scale: 1.03, duration: 0.18, ease: "power3.out" }, 0.83);
+      tl.to("#rub-pin-btn", { scale: 1, duration: 0.14 }, 1.01);
+
+      tl.fromTo("#rub-hl-2", { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.40, ease: "power4.out" }, 0.78);
+      tl.fromTo("#rub-meter", { scaleX: 0.33 }, { scaleX: 0.67, duration: 0.75, ease: "power3.out" }, 0.78);
+      tl.fromTo("#rub-crit-target", { scale: 0.97, opacity: 0.65 }, { scale: 1, opacity: 1, duration: 0.36, ease: "power3.out" }, 1.05);
+
+      // beat-grid: 2.37s local (10.37s global) -> Follow-up suggestion reveals
+      tl.fromTo("#rub-followup", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.42, ease: "power4.out" }, 2.35);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-rubric"] = tl;
+    })();
+  </script>
+</template>
